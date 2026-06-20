@@ -1,0 +1,11 @@
+FROM golang:1.21-alpine AS builder
+WORKDIR /src
+COPY go.mod .
+COPY examples/subscriber/ examples/subscriber/
+COPY sdk/ sdk/
+RUN go build -o /subscriber ./examples/subscriber/
+
+FROM alpine:3.19
+WORKDIR /app
+COPY --from=builder /subscriber .
+CMD ["sh", "-c", "./subscriber -broker=${BROKER_URL:-http://localhost:8081} -qm=${QM_URL:-http://localhost:8080} -group=${GROUP_ID:-group-a} -topic=${TOPIC:-events}"]

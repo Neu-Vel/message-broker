@@ -1,0 +1,13 @@
+FROM golang:1.21-alpine AS builder
+WORKDIR /src
+COPY go.mod .
+COPY queue-manager/ queue-manager/
+COPY sdk/ sdk/
+RUN go build -o /qm ./queue-manager/
+
+FROM alpine:3.19
+WORKDIR /app
+COPY --from=builder /qm .
+RUN mkdir -p /app/data
+EXPOSE 8080
+CMD ["./qm"]

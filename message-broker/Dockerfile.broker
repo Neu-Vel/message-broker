@@ -1,0 +1,13 @@
+FROM golang:1.21-alpine AS builder
+WORKDIR /src
+COPY go.mod .
+COPY broker/ broker/
+COPY sdk/ sdk/
+RUN go build -o /broker ./broker/
+
+FROM alpine:3.19
+WORKDIR /app
+COPY --from=builder /broker .
+RUN mkdir -p /app/data/topics
+EXPOSE 8081
+CMD ["./broker"]
